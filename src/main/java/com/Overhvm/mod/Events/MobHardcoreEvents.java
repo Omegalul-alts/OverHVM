@@ -389,3 +389,18 @@ public class MobHardcoreEvents {
         if (inst != null) inst.setBaseValue(inst.getBaseValue() + add);
     }
 }
+    @SubscribeEvent
+    public static void onDragonDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
+        if (!event.getEntity().level().isClientSide() && event.getEntity() instanceof EnderDragon dragon) {
+            dragon.level().playSound(
+                null,
+                dragon.getX(),
+                dragon.getY(),
+                dragon.getZ(),
+                com.Overhvm.mod.OverHVM.DRAGON_VICTORY.get(),
+                net.minecraft.sounds.SoundSource.HOSTILE,
+                10.0f, // Высокая громкость (10.0f = слышно на 160 блоков по всему острову Энда)
+                1.0f
+            );
+        }
+    }
