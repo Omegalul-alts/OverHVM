@@ -45,7 +45,6 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import java.util.ArrayList;
 
 public class MobHardcoreEvents {
-    public class MobHardcoreEvents {
 
     private static Holder<Enchantment> getEnch(Level level, ResourceKey<Enchantment> key) {
         return level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key);
