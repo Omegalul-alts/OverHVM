@@ -180,10 +180,41 @@ public class MobHardcoreEvents {
         }
     }
 
-    // Тики мира: агрессия эндерменов в радиусе 25 блоков за 12 секунд + спавн фантомов каждую ночь
+    // Тики мира: 2-я фаза Дракона, агрессия эндерменов в радиусе 25 блоков за 12 секунд + спавн фантомов каждую ночь
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
+
+        for (var dragon : level.getEntities(net.minecraft.world.entity.EntityTypes.ENDER_DRAGON, d -> true)) {
+            var data = dragon.getPersistentData();
+            if (!data.getBooleanOr("OverhvmPhase2", false) && Float.compare(dragon.getHealth(), dragon.getMaxHealth() * 0.5f) <= 0) {
+                data.putBoolean("OverhvmPhase2", true);
+                data.putInt("OverhvmShield", 2400);
+                for (var p : level.players()) {
+                    p.sendOverlayMessage(net.minecraft.network.chat.Component.literal("§4§lДРАКОН КРАЯ: ФАЗА II — ЩИТ НА 2 МИНУТЫ!"));
+                }
+            }
+            if (data.getBooleanOr("OverhvmPhase2", false)) {
+                int shield = data.getIntOr("OverhvmShield", 0);
+                if (shield > 0) {
+                    data.putInt("OverhvmShield", shield - 1);
+                    if (shield - 1 == 0) {
+                        for (var p : level.players()) {
+                            p.sendOverlayMessage(net.minecraft.network.chat.Component.literal("§c§lЩИТ ДРАКОНА СПАЛ!"));
+                        }
+                    }
+                }
+                var delta = dragon.getDeltaMovement();
+                dragon.setDeltaMovement(delta.x * 1.03, delta.y, delta.z * 1.03);
+
+                for (var p : level.players()) {
+                    if (!p.isCreative() && !p.isSpectator() && p.distanceToSqr(dragon) < 36.0) {
+                        var push = p.position().subtract(dragon.position()).normalize().scale(3.8);
+                        p.push(push.x, 1.4, push.z);
+                    }
+                }
+            }
+        }
 
         if (level.isDarkOutside() && level.getGameTime() % 200 == 0) {
             for (var player : level.players()) {
@@ -210,12 +241,11 @@ public class MobHardcoreEvents {
     }
 
     // Модификация входящего урона
-        @SubscribeEvent
+    @SubscribeEvent
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         Entity attacker = event.getSource().getEntity();
         LivingEntity target = event.getEntity();
 
-        // Щит Дракона Края во 2-й фазе
         if (target instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon dragon) {
             if (dragon.getPersistentData().getIntOr("OverhvmShield", 0) > 0) {
                 event.setCanceled(true);
@@ -232,24 +262,7 @@ public class MobHardcoreEvents {
         }
 
         if (target instanceof Villager && attacker instanceof Player player) {
-            if (target.level().getRandom().nextFloat() < 0.10f) {
-                player.hurt(target.damageSources().mobAttack(target), 19.0f);
-            }
-        }
-    }
-
-// Дроп с мобов
-       @SubscribeEvent
-    public static void onLivingDrops(LivingDropsEvent event) {
-        LivingEntity entity = event.getEntity();
-
-        if (entity instanceof Zombie && !(entity instanceof ZombifiedPiglin)) {
-            event.getDrops().clear();
-            return;
-        }
-
-        if (entity instanceof Skeleton) {
-            event.getDrops().removeIf(item -> !item.getItem().is(Items.BONE));
+            if (target.level().getRandom().nextFloat()  !item.getItem().is(Items.BONE));
             return;
         }
 
@@ -274,8 +287,8 @@ public class MobHardcoreEvents {
             return;
         }
 
-               if (entity instanceof Cow || entity instanceof Pig || entity instanceof Sheep || entity instanceof Chicken) {
-            var newDrops = new java.util.ArrayList\u003CItemEntity\u003E();
+        if (entity instanceof Cow || entity instanceof Pig || entity instanceof Sheep || entity instanceof Chicken) {
+            var newDrops = new ArrayList<ItemEntity>();
             for (ItemEntity drop : event.getDrops()) {
                 ItemStack stack = drop.getItem();
                 if (stack.is(Items.COOKED_BEEF)) stack = new ItemStack(Items.BEEF, 1);
@@ -292,7 +305,7 @@ public class MobHardcoreEvents {
         }
     }
 
-       @SuppressWarnings({"unchecked", "rawtypes"})
+    @SuppressWarnings({"unchecked", "rawtypes"})
     private static void scaleAttribute(LivingEntity entity, Holder attr, double mult) {
         AttributeInstance inst = entity.getAttribute(attr);
         if (inst != null) inst.setBaseValue(inst.getBaseValue() * mult);
