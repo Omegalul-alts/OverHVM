@@ -77,7 +77,3 @@ public class MobCombatMixin {
         }
     }
 }
-
-        }
-    }
-}
