@@ -103,7 +103,7 @@ public class MobHardcoreEvents {
         }
 
         // Эндермены: незеритовый шлем Защита IV (не падает), урон +2 (1 сердце)
-        if (mob instanceof EnderMan enderman) {
+        if (mob instanceof Enderman enderman) {
             ItemStack helm = new ItemStack(Items.NETHERITE_HELMET);
             helm.enchant(getEnch(level, Enchantments.PROTECTION), 4);
             equipNoDrop(enderman, EquipmentSlot.HEAD, helm);
