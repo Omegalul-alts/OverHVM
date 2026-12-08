@@ -184,6 +184,13 @@ public class MobHardcoreEvents {
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
+                for (var player : level.players()) {
+            for (var witch : level.getEntitiesOfClass(net.minecraft.world.entity.monster.Witch.class, player.getBoundingBox().inflate(32.0))) {
+                if (witch.getTarget() != null) {
+                    witch.tick();
+                }
+            }
+        }
 
         for (var dragon : level.getEntities(net.minecraft.world.entity.EntityTypes.ENDER_DRAGON, d -> true)) {
             var data = dragon.getPersistentData();
