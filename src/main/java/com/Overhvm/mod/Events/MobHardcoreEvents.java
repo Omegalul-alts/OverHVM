@@ -103,13 +103,81 @@ public class MobHardcoreEvents {
             }
         }
 
-        for (var dragon : level.getEntities(net.minecraft.world.entity.EntityTypes.ENDER_DRAGON, d -> true)) {
+               for (var dragon : level.getEntities(net.minecraft.world.entity.EntityTypes.ENDER_DRAGON, d -> true)) {
             var data = dragon.getPersistentData();
             if (!data.getBooleanOr("OverhvmPhase2", false) && Float.compare(dragon.getHealth(), dragon.getMaxHealth() * 0.5f) <= 0) {
                 data.putBoolean("OverhvmPhase2", true);
-                data.putInt("OverhvmShield", 2400);
+                data.putInt("OverhvmShield", 2400); // 120 секунд = 2400 тиков
                 for (var p : level.players()) {
-                    p.sendOverlayMessage(net.minecraft.network.chat.Component.literal("§4§lДРАКОН КРАЯ: ФАЗА II — ЩИТ НА 2 МИНУТЫ!"));
+                    p.sendOverlayMessage(net.minecraft.network.chat.Component.literal("§4§lДРАКОН КРАЯ: ФАЗА II — ЩИТ АКТИВИРОВАН (02:00)!"));
+                }
+            }
+            if (data.getBooleanOr("OverhvmPhase2", false)) {
+                int shield = data.getIntOr("OverhvmShield", 0);
+                if (shield > 0) {
+                    shield--;
+                    data.putInt("OverhvmShield", shield);
+
+                    // 1. Включаем светящуюся обводку (контур) вокруг всего Дракона
+                    dragon.setGlowingTag(true);
+
+                    // 2. Рисуем вокруг Дракона энергетический барьер из частиц каждые 4 тика
+                    if (shield % 4 == 0) {
+                        for (int i = 0; i < 24; i++) {
+                            double angle = (Math.PI * 2 * i) / 24.0;
+                            double rx = Math.cos(angle) * 5.5;
+                            double rz = Math.sin(angle) * 5.5;
+                            level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,
+                                dragon.getX() + rx, dragon.getY() + 2.0, dragon.getZ() + rz,
+                                1, 0.0, 0.3, 0.0, 0.02);
+                            level.sendParticles(net.minecraft.core.particles.ParticleTypes.WITCH,
+                                dragon.getX() + rx * 0.8, dragon.getY() + 3.5, dragon.getZ() + rz * 0.8,
+                                1, 0.0, 0.2, 0.0, 0.01);
+                        }
+                    }
+
+                    // 3. Обновляем живой таймер обратного отсчёта раз в секунду
+                    if (shield % 20 == 0 && shield > 0) {
+                        int totalSec = shield / 20;
+                        int mins = totalSec / 60;
+                        int secs = totalSec % 60;
+                        String timeStr = String.format("%02d:%02d", mins, secs);
+                        for (var p : level.players()) {
+                            p.sendOverlayMessage(net.minecraft.network.chat.Component.literal("§4§l[ЩИТ ДРАКОНА АКТИВЕН: §e" + timeStr + "§4§l]"));
+                        }
+                    }
+
+                    if (shield == 0) {
+                        dragon.setGlowingTag(false);
+                        for (var p : level.players()) {
+                            p.sendOverlayMessage(net.minecraft.network.chat.Component.literal("§a§lЩИТ ДРАКОНА СПАЛ — АТАКУЙТЕ!"));
+                        }
+                    }
+                } else {
+                    dragon.setGlowingTag(false);
+                }
+
+                // Ограниченное ускорение Дракона во 2-й фазе
+                var delta = dragon.getDeltaMovement();
+                double speed = delta.horizontalDistance();
+                if (speed > 0.05 && speed < 1.35) {
+                    dragon.setDeltaMovement(delta.x * 1.015, delta.y, delta.z * 1.015);
+                }
+                if (dragon.position().horizontalDistance() > 110.0) {
+                    var toCenter = new net.minecraft.world.phys.Vec3(-dragon.getX(), 0, -dragon.getZ()).normalize().scale(0.8);
+                    dragon.setDeltaMovement(toCenter.x, delta.y, toCenter.z);
+                }
+
+                // Откидывание игрока на 20+ блоков при касании
+                for (var p : level.players()) {
+                    if (!p.isCreative() && !p.isSpectator() && p.distanceToSqr(dragon) < 36.0) {
+                        var push = p.position().subtract(dragon.position()).normalize().scale(3.8);
+                        p.push(push.x, 1.4, push.z);
+                    }
+                }
+            }
+        }
+        
 }
 }
 if (data.getBooleanOr("OverhvmPhase2", false)) {
