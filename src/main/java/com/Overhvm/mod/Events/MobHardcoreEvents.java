@@ -227,58 +227,52 @@ player.hurt(target.damageSources().mobAttack(target), 19.0f);
 }
 }
 // Дроп с мобов
-@SubscribeEvent
-public static void onLivingDrops(LivingDropsEvent event) {
-LivingEntity entity = event.getEntity();
-if (entity instanceof Zombie && !(entity instanceof ZombifiedPiglin)) {
-event.getDrops().clear();
-return;
-}
-if (entity instanceof Skeleton) {
-event.getDrops().removeIf(item -> !item.getItem().is(Items.BONE));
-return;
-}
-if (entity instanceof Evoker) {
-event.getDrops().removeIf(item -> item.getItem().is(Items.TOTEM_OF_UNDYING));
-return;
-}
-if (entity instanceof EnderMan) {
-event.getDrops().clear();
-if (entity.level().getRandom().nextFloat() < 0.25f) {
-event.getDrops().add(new ItemEntity(entity.level(), entity.getX(), entity.getY(), entity.getZ(), new ItemStack(Items.ENDER_PEARL, 1)));
-}
-return;
-}
-if (entity instanceof Blaze) {
-event.getDrops().clear();
-if (entity.level().getRandom().nextFloat() < 0.25f) {
-event.getDrops().add(new ItemEntity(entity.level(), entity.getX(), entity.getY(), entity.getZ(), new ItemStack(Items.BLAZE_ROD, 1)));
-}
-return;
-}
-if (entity instanceof Cow || entity instanceof Pig || entity instanceof Sheep || entity instanceof Chicken) {
-List newDrops = new ArrayList<>();
-for (ItemEntity drop : event.getDrops()) {
-ItemStack stack = drop.getItem();
-if (stack.is(Items.COOKED_BEEF)) stack = new ItemStack(Items.BEEF, 1);
-else if (stack.is(Items.COOKED_PORKCHOP)) stack = new ItemStack(Items.PORKCHOP, 1);
-else if (stack.is(Items.COOKED_MUTTON)) stack = new ItemStack(Items.MUTTON, 1);
-else if (stack.is(Items.COOKED_CHICKEN)) stack = new ItemStack(Items.CHICKEN, 1);
-else stack.setCount(1);
-drop.setItem(stack);
-newDrops.add(drop);
-}
-event.getDrops().clear();
-event.getDrops().addAll(newDrops);
-}
-}
-private static void scaleAttribute(LivingEntity entity, Holder attr, double mult) {
-AttributeInstance inst = entity.getAttribute(attr);
-if (inst != null) inst.setBaseValue(inst.getBaseValue() * mult);
-}
-private static void addAttribute(LivingEntity entity, Holder attr, double add) {
-AttributeInstance inst = entity.getAttribute(attr);
-if (inst != null) inst.setBaseValue(inst.getBaseValue() + add);
-     }
+    @SubscribeEvent
+    public static void onLivingDrops(LivingDropsEvent event) {
+        LivingEntity entity = event.getEntity();
+
+        if (entity instanceof Zombie && !(entity instanceof ZombifiedPiglin)) {
+            event.getDrops().clear();
+            return;
+        }
+
+        if (entity instanceof Skeleton) {
+            event.getDrops().removeIf(item -> !item.getItem().is(Items.BONE));
+            return;
+        }
+
+        if (entity instanceof Evoker) {
+            event.getDrops().removeIf(item -> item.getItem().has(net.minecraft.core.component.DataComponents.DEATH_PROTECTION));
+            return;
+        }
+
+        if (entity instanceof EnderMan) {
+            event.getDrops().clear();
+            if (entity.level().getRandom().nextFloat()  newDrops = new ArrayList<>();
+            for (ItemEntity drop : event.getDrops()) {
+                ItemStack stack = drop.getItem();
+                if (stack.is(Items.COOKED_BEEF)) stack = new ItemStack(Items.BEEF, 1);
+                else if (stack.is(Items.COOKED_PORKCHOP)) stack = new ItemStack(Items.PORKCHOP, 1);
+                else if (stack.is(Items.COOKED_MUTTON)) stack = new ItemStack(Items.MUTTON, 1);
+                else if (stack.is(Items.COOKED_CHICKEN)) stack = new ItemStack(Items.CHICKEN, 1);
+                else stack.setCount(1);
+
+                drop.setItem(stack);
+                newDrops.add(drop);
+            }
+            event.getDrops().clear();
+            event.getDrops().addAll(newDrops);
+        }
+    }
+
+    private static void scaleAttribute(LivingEntity entity, Holder<Attribute> attr, double mult) {
+        AttributeInstance inst = entity.getAttribute(attr);
+        if (inst != null) inst.setBaseValue(inst.getBaseValue() * mult);
+    }
+
+    private static void addAttribute(LivingEntity entity, Holder<Attribute> attr, double add) {
+        AttributeInstance inst = entity.getAttribute(attr);
+        if (inst != null) inst.setBaseValue(inst.getBaseValue() + add);
+    }
 }
 
