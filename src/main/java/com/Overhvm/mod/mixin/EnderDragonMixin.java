@@ -11,7 +11,6 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
 
@@ -29,6 +28,7 @@ public abstract class EnderDragonMixin {
         if (!overhvm$phaseTwoActivated && Float.compare(dragon.getHealth(), dragon.getMaxHealth() * 0.5f) <= 0) {
             overhvm$phaseTwoActivated = true;
             overhvm$shieldTicks = 2400; // 2 минуты
+            dragon.getPersistentData().putInt("OverhvmShield", 2400);
             for (var player : serverLevel.players()) {
                 player.sendOverlayMessage(Component.literal("§4§lДРАКОН КРАЯ: ФАЗА II — ЩИТ НА 2 МИНУТЫ!"));
             }
@@ -37,6 +37,7 @@ public abstract class EnderDragonMixin {
         if (overhvm$phaseTwoActivated) {
             if (overhvm$shieldTicks > 0) {
                 overhvm$shieldTicks--;
+                dragon.getPersistentData().putInt("OverhvmShield", overhvm$shieldTicks);
                 if (overhvm$shieldTicks == 0) {
                     for (var player : serverLevel.players()) {
                         player.sendOverlayMessage(Component.literal("§c§lЩИТ ДРАКОНА СПАЛ!"));
@@ -45,13 +46,6 @@ public abstract class EnderDragonMixin {
             }
             Vec3 delta = dragon.getDeltaMovement();
             dragon.setDeltaMovement(delta.x * 1.03, delta.y, delta.z * 1.03);
-        }
-    }
-
-    @Inject(method = "hurt(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/boss/EnderDragonPart;Lnet/minecraft/world/damagesource/DamageSource;F)Z", at = @At("HEAD"), cancellable = true)
-    private void onHurt(CallbackInfoReturnable<Boolean> cir) {
-        if (overhvm$shieldTicks > 0) {
-            cir.setReturnValue(false);
         }
     }
 
