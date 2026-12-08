@@ -404,4 +404,5 @@ public class MobHardcoreEvents {
                 1.0f
             );
         }
-        
+    }
+} 
