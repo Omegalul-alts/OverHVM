@@ -1,7 +1,6 @@
 package com.Overhvm.mod.mixin;
 
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
 import net.minecraft.world.entity.ai.goal.RangedBowAttackGoal;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Witch;
@@ -73,7 +72,7 @@ public class MobCombatMixin {
         @Inject(method = "tick", at = @At("HEAD"))
         private void fasterGhastCharge(CallbackInfo ci) {
             if (this.chargeTime == 1) {
-                this.chargeTime = 7; // Ускоряет цикл зарядки с 20 тиков до ~13 (в 1.5 раза быстрее)
+                this.chargeTime = 7;
             }
         }
     }
