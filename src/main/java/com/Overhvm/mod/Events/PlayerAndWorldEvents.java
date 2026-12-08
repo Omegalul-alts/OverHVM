@@ -90,8 +90,8 @@ public class PlayerAndWorldEvents {
         }
     }
 
-    @SubscribeEvent
-    public static void onBlockBreak(BlockEvent.BreakEvent event) {
+        @SubscribeEvent
+    public static void onBlockBreak(net.neoforged.neoforge.event.level.block.BreakBlockEvent event) {
         Player player = event.getPlayer();
         if (player == null || player.isCreative()) return;
 
@@ -101,15 +101,18 @@ public class PlayerAndWorldEvents {
         if (tool.is(ItemTags.PICKAXES)) {
             float breakChance = 0.0f;
 
-            if (state.is(BlockTags.DIAMOND_ORES)) {
+            if (state.is(Blocks.DIAMOND_ORE) || state.is(Blocks.DEEPSLATE_DIAMOND_ORE)) {
                 breakChance = 0.03f;
-            } else if (state.is(BlockTags.IRON_ORES) || state.is(BlockTags.GOLD_ORES) ||
-                       state.is(BlockTags.EMERALD_ORES) || state.is(BlockTags.REDSTONE_ORES) ||
-                       state.is(BlockTags.LAPIS_ORES) || state.is(Tags.Blocks.ORES_NETHERITE_SCRAP)) {
+            } else if (state.is(Blocks.IRON_ORE) || state.is(Blocks.DEEPSLATE_IRON_ORE) ||
+                       state.is(Blocks.GOLD_ORE) || state.is(Blocks.DEEPSLATE_GOLD_ORE) || state.is(Blocks.NETHER_GOLD_ORE) ||
+                       state.is(Blocks.EMERALD_ORE) || state.is(Blocks.DEEPSLATE_EMERALD_ORE) ||
+                       state.is(Blocks.REDSTONE_ORE) || state.is(Blocks.DEEPSLATE_REDSTONE_ORE) ||
+                       state.is(Blocks.LAPIS_ORE) || state.is(Blocks.DEEPSLATE_LAPIS_ORE) ||
+                       state.is(Blocks.ANCIENT_DEBRIS)) {
                 breakChance = 0.05f;
             }
 
-            if (breakChance > 0 && player.level().getRandom().nextFloat() < breakChance) {
+            if (breakChance > 0 && breakChance > player.level().getRandom().nextFloat()) {
                 tool.hurtAndBreak(tool.getMaxDamage() + 10, player, EquipmentSlot.MAINHAND);
                 player.sendOverlayMessage(Component.literal("§4Ваша кирка раскололась о породу!"));
             }
