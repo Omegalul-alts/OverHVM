@@ -210,22 +210,34 @@ public class MobHardcoreEvents {
     }
 
     // Модификация входящего урона
-    @SubscribeEvent
-public static void onIncomingDamage(LivingIncomingDamageEvent event) {
-Entity attacker = event.getSource().getEntity();
-LivingEntity target = event.getEntity();
-if (attacker instanceof AbstractFish) {
-event.setAmount(1.0f);
-}
-if (attacker instanceof Creeper) {
-event.setAmount(event.getAmount() * 1.3f);
-}
-if (target instanceof Villager && attacker instanceof Player player) {
-if (target.level().getRandom().nextFloat() < 0.10f) {
-player.hurt(target.damageSources().mobAttack(target), 19.0f);
-}
-}
-}
+        @SubscribeEvent
+    public static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        Entity attacker = event.getSource().getEntity();
+        LivingEntity target = event.getEntity();
+
+        // Щит Дракона Края во 2-й фазе
+        if (target instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon dragon) {
+            if (dragon.getPersistentData().getIntOr("OverhvmShield", 0) > 0) {
+                event.setCanceled(true);
+                return;
+            }
+        }
+
+        if (attacker instanceof AbstractFish) {
+            event.setAmount(1.0f);
+        }
+
+        if (attacker instanceof Creeper) {
+            event.setAmount(event.getAmount() * 1.3f);
+        }
+
+        if (target instanceof Villager && attacker instanceof Player player) {
+            if (target.level().getRandom().nextFloat() < 0.10f) {
+                player.hurt(target.damageSources().mobAttack(target), 19.0f);
+            }
+        }
+    }
+
 // Дроп с мобов
        @SubscribeEvent
     public static void onLivingDrops(LivingDropsEvent event) {
