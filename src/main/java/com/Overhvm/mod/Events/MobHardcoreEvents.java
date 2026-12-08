@@ -11,11 +11,24 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.animal.*;
+import net.minecraft.world.entity.animal.bee.Bee;
+import net.minecraft.world.entity.animal.chicken.Chicken;
+import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.entity.animal.fish.AbstractFish;
+import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.entity.animal.sheep.Sheep;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.*;
+import net.minecraft.world.entity.monster.illager.Evoker;
 import net.minecraft.world.entity.monster.piglin.Piglin;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.monster.skeleton.Skeleton;
+import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
+import net.minecraft.world.entity.monster.spider.Spider;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -51,7 +64,7 @@ public class MobHardcoreEvents {
 
         // Зомби: фулл алмазка + алм. меч Острота V (не падает). Маленькие зомби в 5 раз чаще
         if (mob instanceof Zombie zombie && !(mob instanceof ZombifiedPiglin)) {
-            if (!zombie.isBaby() && level.random.nextFloat() < 0.25f) {
+            if (!zombie.isBaby() && level.getRandom().nextFloat() < 0.25f) {
                 zombie.setBaby(true);
             }
             equipNoDrop(zombie, EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
@@ -154,17 +167,10 @@ public class MobHardcoreEvents {
 
         if (event.getEntity() instanceof PathfinderMob mob) {
             if (mob instanceof Cow || mob instanceof Pig || mob instanceof Sheep || mob instanceof Chicken) {
-                if (mob.getAttribute(Attributes.ATTACK_DAMAGE) == null) {
-                    mob.getAttributes().registerAttribute(Attributes.ATTACK_DAMAGE);
-                }
-                mob.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(2.0);
                 mob.goalSelector.addGoal(1, new MeleeAttackGoal(mob, 1.25D, false));
                 mob.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(mob, Player.class, true));
             }
             if (mob instanceof AbstractFish) {
-                if (mob.getAttribute(Attributes.ATTACK_DAMAGE) == null) {
-                    mob.getAttributes().registerAttribute(Attributes.ATTACK_DAMAGE);
-                }
                 mob.goalSelector.addGoal(1, new MeleeAttackGoal(mob, 1.35D, false));
                 mob.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(mob, Player.class, true));
             }
@@ -179,7 +185,7 @@ public class MobHardcoreEvents {
     public static void onLevelTick(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
 
-        if (level.isNight() && level.getGameTime() % 200 == 0) {
+        if (level.isDarkOutside() && level.getGameTime() % 200 == 0) {
             for (var player : level.players()) {
                 player.getStats().setValue(player, Stats.CUSTOM.get(Stats.TIME_SINCE_REST), 80000);
             }
@@ -191,7 +197,7 @@ public class MobHardcoreEvents {
                 List<EnderMan> endermen = level.getEntitiesOfClass(EnderMan.class, player.getBoundingBox().inflate(25.0));
                 for (EnderMan enderman : endermen) {
                     if (enderman.getTarget() == null) {
-                        int timer = enderman.getPersistentData().getInt("NearPlayerSec") + 1;
+                        int timer = enderman.getPersistentData().getIntOr("NearPlayerSec", 0) + 1;
                         if (timer >= 12) {
                             enderman.setTarget(player);
                         } else {
@@ -205,19 +211,17 @@ public class MobHardcoreEvents {
 
     // Модификация входящего урона
     @SubscribeEvent
-    public static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        Entity attacker = event.getSource().getEntity();
-        LivingEntity target = event.getEntity();
-
-        if (attacker instanceof AbstractFish) {
-            event.setAmount(1.0f);
-        }
-
-        if (attacker instanceof Creeper) {
-            event.setAmount(event.getAmount() * 1.3f);
-        }
+public static void onIncomingDamage(LivingIncomingDamageEvent event) {
+Entity attacker = event.getSource().getEntity();
+LivingEntity target = event.getEntity();
+if (attacker instanceof AbstractFish) {
+event.setAmount(1.0f);
+}
+if (attacker instanceof Creeper) {
+event.setAmount(event.getAmount() * 1.3f);
+}
 if (target instanceof Villager && attacker instanceof Player player) {
-if (target.level().random.nextFloat() < 0.10f) {
+if (target.level().getRandom().nextFloat() < 0.10f) {
 player.hurt(target.damageSources().mobAttack(target), 19.0f);
 }
 }
@@ -240,14 +244,14 @@ return;
 }
 if (entity instanceof EnderMan) {
 event.getDrops().clear();
-if (entity.level().random.nextFloat() < 0.25f) {
+if (entity.level().getRandom().nextFloat() < 0.25f) {
 event.getDrops().add(new ItemEntity(entity.level(), entity.getX(), entity.getY(), entity.getZ(), new ItemStack(Items.ENDER_PEARL, 1)));
 }
 return;
 }
 if (entity instanceof Blaze) {
 event.getDrops().clear();
-if (entity.level().random.nextFloat() < 0.25f) {
+if (entity.level().getRandom().nextFloat() < 0.25f) {
 event.getDrops().add(new ItemEntity(entity.level(), entity.getX(), entity.getY(), entity.getZ(), new ItemStack(Items.BLAZE_ROD, 1)));
 }
 return;
@@ -278,3 +282,152 @@ if (inst != null) inst.setBaseValue(inst.getBaseValue() + add);
 }
 }
 
+---
+
+### 3. `src/main/java/com/Overhvm/mod/Events/PlayerAndWorldEvents.java`
+```java
+package com.Overhvm.mod.Events;
+
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SaplingBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.block.CropGrowEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+public class PlayerAndWorldEvents {
+
+    // 1. Крафт брони: шанс 30%, при неудаче броня исчезает (ресурсы потеряны)
+    @SubscribeEvent
+    public static void onItemCrafted(PlayerEvent.ItemCraftedEvent event) {
+        ItemStack crafted = event.getCrafting();
+        Player player = event.getEntity();
+
+        if (!player.level().isClientSide() && crafted.is(ItemTags.ARMOR_ENCHANTABLE)) {
+            if (player.level().getRandom().nextFloat() > 0.30f) {
+                crafted.setCount(0);
+                player.level().playSound(null, player.blockPosition(), SoundEvents.ITEM_BREAK.value(), SoundSource.PLAYERS, 1.0f, 0.8f);
+                player.sendOverlayMessage(Component.literal("§cКрафт брони провалился! Ресурсы потеряны."));
+            }
+        }
+    }
+
+    // 2. Топоры: урон -4, скорость атаки 1.8 секунды
+    @SubscribeEvent
+    public static void onItemAttributes(ItemAttributeModifierEvent event) {
+        if (event.getItemStack().is(ItemTags.AXES)) {
+            event.replaceModifier(
+                Attributes.ATTACK_DAMAGE,
+                new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, -4.0, AttributeModifier.Operation.ADD_VALUE),
+                EquipmentSlotGroup.MAINHAND
+            );
+            event.replaceModifier(
+                Attributes.ATTACK_SPEED,
+                new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, -3.44, AttributeModifier.Operation.ADD_VALUE),
+                EquipmentSlotGroup.MAINHAND
+            );
+        }
+    }
+
+    // 3. Щит ломается после 5 заблокированных ударов/выстрелов
+    @SubscribeEvent
+    public static void onShieldBlock(LivingShieldBlockEvent event) {
+        if (event.getEntity() instanceof Player player) {
+            ItemStack shield = player.getUseItem();
+            if (shield.is(Items.SHIELD)) {
+                int maxDurability = shield.getMaxDamage();
+                int damagePerHit = (int) Math.ceil(maxDurability / 5.0);
+                shield.hurtAndBreak(damagePerHit, player, player.getUsedItemHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
+            }
+        }
+    }
+
+    // 4. Кислород под водой тратится в 1.5 раза быстрее (даже с Подводником)
+    @SubscribeEvent
+    public static void onPlayerTick(PlayerTickEvent.Post event) {
+        Player player = event.getEntity();
+        if (!player.level().isClientSide() && player.isUnderWater() && !player.isCreative()) {
+            if (player.level().getGameTime() % 2 == 0 && player.getAirSupply() > 0) {
+                player.setAirSupply(player.getAirSupply() - 1);
+            }
+        }
+    }
+
+    // 5. Лава наносит 2x урона
+    @SubscribeEvent
+    public static void onLavaDamage(LivingIncomingDamageEvent event) {
+        if (event.getSource().is(DamageTypes.LAVA)) {
+            event.setAmount(event.getAmount() * 2.0f);
+        }
+    }
+
+    // 6. Поломка кирки при добыче руд: 5% от железной и выше, 3% на алмазной руде
+    @SubscribeEvent
+    public static void onBlockBreak(BlockEvent.BreakEvent event) {
+        Player player = event.getPlayer();
+        if (player == null || player.isCreative()) return;
+
+        ItemStack tool = player.getMainHandItem();
+        BlockState state = event.getState();
+
+        if (tool.is(ItemTags.PICKAXES)) {
+            float breakChance = 0.0f;
+
+            if (state.is(BlockTags.DIAMOND_ORES)) {
+                breakChance = 0.03f;
+            } else if (state.is(BlockTags.IRON_ORES) || state.is(BlockTags.GOLD_ORES) ||
+                       state.is(BlockTags.EMERALD_ORES) || state.is(BlockTags.REDSTONE_ORES) ||
+                       state.is(BlockTags.LAPIS_ORES) || state.is(Tags.Blocks.ORES_NETHERITE_SCRAP)) {
+                breakChance = 0.05f;
+            }
+
+            if (breakChance > 0 && player.level().getRandom().nextFloat() < breakChance) {
+                tool.hurtAndBreak(tool.getMaxDamage() + 10, player, EquipmentSlot.MAINHAND);
+                player.sendOverlayMessage(Component.literal("§4Ваша кирка раскололась о породу!"));
+            }
+        }
+    }
+
+    // 7. Обсидиан: игнорирует Эффективность и копается всегда как алм. киркой без чар + 5 сек (~14.4 сек)
+    @SubscribeEvent
+    public static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
+        if (event.getState().is(Blocks.OBSIDIAN) || event.getState().is(Blocks.CRYING_OBSIDIAN)) {
+            if (event.getOriginalSpeed() > 1.0f) {
+                event.setNewSpeed(5.2f);
+            }
+        }
+    }
+
+    // 8. Выращивание еды дольше в 3 раза, деревья (SaplingBlock) растут без проблем
+    @SubscribeEvent
+    public static void onCropGrow(CropGrowEvent.Pre event) {
+        Block block = event.getState().getBlock();
+        if (!(block instanceof SaplingBlock)) {
+            if (event.getLevel().getRandom().nextFloat() < 0.67f) {
+                event.setResult(CropGrowEvent.Pre.Result.DO_NOT_GROW);
+            }
+        }
+    }
+}
