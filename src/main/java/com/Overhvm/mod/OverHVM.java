@@ -4,7 +4,7 @@ import com.Overhvm.mod.Events.MobHardcoreEvents;
 import com.Overhvm.mod.Events.PlayerAndWorldEvents;
 import com.Overhvm.mod.Events.VillagerTrollEvents;
 import com.Overhvm.mod.loot.ModLootModifier;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -25,13 +25,13 @@ public class OverHVM {
     }
 
     private void onAttributeModification(EntityAttributeModificationEvent event) {
-        event.add(EntityType.COW, Attributes.ATTACK_DAMAGE, 2.0);
-        event.add(EntityType.PIG, Attributes.ATTACK_DAMAGE, 2.0);
-        event.add(EntityType.SHEEP, Attributes.ATTACK_DAMAGE, 2.0);
-        event.add(EntityType.CHICKEN, Attributes.ATTACK_DAMAGE, 2.0);
-        event.add(EntityType.COD, Attributes.ATTACK_DAMAGE, 1.0);
-        event.add(EntityType.SALMON, Attributes.ATTACK_DAMAGE, 1.0);
-        event.add(EntityType.TROPICAL_FISH, Attributes.ATTACK_DAMAGE, 1.0);
-        event.add(EntityType.PUFFERFISH, Attributes.ATTACK_DAMAGE, 1.0);
+        event.add(EntityTypes.COW, Attributes.ATTACK_DAMAGE, 2.0);
+        event.add(EntityTypes.PIG, Attributes.ATTACK_DAMAGE, 2.0);
+        event.add(EntityTypes.SHEEP, Attributes.ATTACK_DAMAGE, 2.0);
+        event.add(EntityTypes.CHICKEN, Attributes.ATTACK_DAMAGE, 2.0);
+        event.add(EntityTypes.COD, Attributes.ATTACK_DAMAGE, 1.0);
+        event.add(EntityTypes.SALMON, Attributes.ATTACK_DAMAGE, 1.0);
+        event.add(EntityTypes.TROPICAL_FISH, Attributes.ATTACK_DAMAGE, 1.0);
+        event.add(EntityTypes.PUFFERFISH, Attributes.ATTACK_DAMAGE, 1.0);
     }
 }
