@@ -212,6 +212,20 @@ public class MobHardcoreEvents {
 
         for (var dragon : level.getEntities(EntityTypes.ENDER_DRAGON, d -> true)) {
             var data = dragon.getPersistentData();
+                        if ((dragon.isDeadOrDying() || 0 >= dragon.getHealth()) && !data.getBooleanOr("OverhvmVictoryPlayed", false)) {
+                data.putBoolean("OverhvmVictoryPlayed", true);
+                level.playSound(
+                    null,
+                    dragon.getX(),
+                    dragon.getY(),
+                    dragon.getZ(),
+                    com.Overhvm.mod.OverHVM.DRAGON_VICTORY.get(),
+                    net.minecraft.sounds.SoundSource.MASTER,
+                    10.0f,
+                    1.0f
+                );
+            }
+
             if (!data.getBooleanOr("OverhvmPhase2", false) && 0 >= Float.compare(dragon.getHealth(), dragon.getMaxHealth() * 0.5f)) {
                 data.putBoolean("OverhvmPhase2", true);
                 data.putInt("OverhvmShield", 2400);
@@ -388,20 +402,5 @@ public class MobHardcoreEvents {
         AttributeInstance inst = entity.getAttribute(attr);
         if (inst != null) inst.setBaseValue(inst.getBaseValue() + add);
     }
-    
-    @SubscribeEvent
-    public static void onDragonDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
-        if (!event.getEntity().level().isClientSide() && event.getEntity() instanceof EnderDragon dragon) {
-            dragon.level().playSound(
-                null,
-                dragon.getX(),
-                dragon.getY(),
-                dragon.getZ(),
-                com.Overhvm.mod.OverHVM.DRAGON_VICTORY.get(),
-                net.minecraft.sounds.SoundSource.HOSTILE,
-                10.0f, // Высокая громкость (10.0f = слышно на 160 блоков по всему острову Энда)
-                1.0f
-            );
-        }
-    }
-}
+}    
+   
