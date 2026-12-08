@@ -1,0 +1,11 @@
+{
+  "dragon_victory": {
+    "subtitle": "subtitles.overhvm.dragon_victory",
+    "sounds": [
+      {
+        "name": "overhvm:dragon_victory",
+        "stream": true
+      }
+    ]
+  }
+}
