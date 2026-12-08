@@ -4,18 +4,30 @@ import com.Overhvm.mod.Events.MobHardcoreEvents;
 import com.Overhvm.mod.Events.PlayerAndWorldEvents;
 import com.Overhvm.mod.Events.VillagerTrollEvents;
 import com.Overhvm.mod.loot.ModLootModifier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 @Mod(OverHVM.MOD_ID)
 public class OverHVM {
     public static final String MOD_ID = "overhvm";
 
+    public static final DeferredRegister<SoundEvent> SOUNDS =
+        DeferredRegister.create(Registries.SOUND_EVENT, MOD_ID);
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRAGON_VICTORY =
+        SOUNDS.register("dragon_victory", () -> SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(MOD_ID, "dragon_victory")));
+
     public OverHVM(IEventBus modEventBus) {
+        SOUNDS.register(modEventBus);
         ModLootModifier.register(modEventBus);
         modEventBus.addListener(this::onAttributeModification);
 
