@@ -227,7 +227,7 @@ player.hurt(target.damageSources().mobAttack(target), 19.0f);
 }
 }
 // Дроп с мобов
-    @SubscribeEvent
+       @SubscribeEvent
     public static void onLivingDrops(LivingDropsEvent event) {
         LivingEntity entity = event.getEntity();
 
@@ -248,7 +248,22 @@ player.hurt(target.damageSources().mobAttack(target), 19.0f);
 
         if (entity instanceof EnderMan) {
             event.getDrops().clear();
-            if (entity.level().getRandom().nextFloat()  newDrops = new ArrayList<>();
+            if (0.25f > entity.level().getRandom().nextFloat()) {
+                event.getDrops().add(new ItemEntity(entity.level(), entity.getX(), entity.getY(), entity.getZ(), new ItemStack(Items.ENDER_PEARL, 1)));
+            }
+            return;
+        }
+
+        if (entity instanceof Blaze) {
+            event.getDrops().clear();
+            if (0.25f > entity.level().getRandom().nextFloat()) {
+                event.getDrops().add(new ItemEntity(entity.level(), entity.getX(), entity.getY(), entity.getZ(), new ItemStack(Items.BLAZE_ROD, 1)));
+            }
+            return;
+        }
+
+        if (entity instanceof Cow || entity instanceof Pig || entity instanceof Sheep || entity instanceof Chicken) {
+            var newDrops = new ArrayList<ItemEntity>();
             for (ItemEntity drop : event.getDrops()) {
                 ItemStack stack = drop.getItem();
                 if (stack.is(Items.COOKED_BEEF)) stack = new ItemStack(Items.BEEF, 1);
@@ -275,4 +290,3 @@ player.hurt(target.damageSources().mobAttack(target), 19.0f);
         if (inst != null) inst.setBaseValue(inst.getBaseValue() + add);
     }
 }
-
