@@ -388,7 +388,7 @@ public class MobHardcoreEvents {
         AttributeInstance inst = entity.getAttribute(attr);
         if (inst != null) inst.setBaseValue(inst.getBaseValue() + add);
     }
-}
+    
     @SubscribeEvent
     public static void onDragonDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
         if (!event.getEntity().level().isClientSide() && event.getEntity() instanceof EnderDragon dragon) {
