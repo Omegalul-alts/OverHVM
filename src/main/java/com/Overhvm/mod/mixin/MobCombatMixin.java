@@ -65,15 +65,19 @@ public class MobCombatMixin {
     }
 
     // Гасты: стреляют в 1.5 раза быстрее
-    @Mixin(targets = "net.minecraft.world.entity.monster.Ghast$GhastShootFireballGoal")
+        @Mixin(targets = "net.minecraft.world.entity.monster.Ghast$GhastShootFireballGoal")
     public static class GhastFireRateMixin {
-        @Shadow public int chargeTime;
+        @Shadow private int chargeTime;
 
         @Inject(method = "tick", at = @At("HEAD"))
         private void fasterGhastCharge(CallbackInfo ci) {
             if (this.chargeTime == 1) {
                 this.chargeTime = 7;
             }
+        }
+    }
+}
+
         }
     }
 }
