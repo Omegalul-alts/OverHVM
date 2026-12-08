@@ -261,8 +261,25 @@ public class MobHardcoreEvents {
             event.setAmount(event.getAmount() * 1.3f);
         }
 
-        if (target instanceof Villager && attacker instanceof Player player) {
-            if (target.level().getRandom().nextFloat()  !item.getItem().is(Items.BONE));
+               if (target instanceof Villager && attacker instanceof Player player) {
+            if (0.10f > target.level().getRandom().nextFloat()) {
+                player.hurt(target.damageSources().mobAttack(target), 19.0f);
+            }
+        }
+    }
+
+    // Дроп с мобов
+    @SubscribeEvent
+    public static void onLivingDrops(LivingDropsEvent event) {
+        LivingEntity entity = event.getEntity();
+
+        if (entity instanceof Zombie && !(entity instanceof ZombifiedPiglin)) {
+            event.getDrops().clear();
+            return;
+        }
+
+        if (entity instanceof Skeleton) {
+            event.getDrops().removeIf(item -> !item.getItem().is(Items.BONE));
             return;
         }
 
