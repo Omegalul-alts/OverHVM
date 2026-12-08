@@ -33,14 +33,16 @@ public abstract class EnderDragonMixin {
         if (!overhvm$phaseTwoActivated && dragon.getHealth() <= dragon.getMaxHealth() * 0.5f) {
             overhvm$phaseTwoActivated = true;
             overhvm$shieldTicks = 2400; // 2 минуты
-            dragonEvent.setName(Component.literal("§4§lДракон Края — ФАЗА II [ЩИТ АКТИВЕН]"));
-            dragonEvent.setColor(BossEvent.BossBarColor.RED);
+            if (dragonEvent != null) {
+                dragonEvent.setName(Component.literal("§4§lДракон Края — ФАЗА II [ЩИТ АКТИВЕН]"));
+                dragonEvent.setColor(BossEvent.BossBarColor.RED);
+            }
         }
 
         if (overhvm$phaseTwoActivated) {
             if (overhvm$shieldTicks > 0) {
                 overhvm$shieldTicks--;
-                if (overhvm$shieldTicks == 0) {
+                if (overhvm$shieldTicks == 0 && dragonEvent != null) {
                     dragonEvent.setName(Component.literal("§c§lДракон Края — ФАЗА II"));
                 }
             }
@@ -49,7 +51,7 @@ public abstract class EnderDragonMixin {
         }
     }
 
-    @Inject(method = "hurt(Lnet/minecraft/world/entity/boss/EnderDragonPart;Lnet/minecraft/world/damagesource/DamageSource;F)Z", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "hurt(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/boss/EnderDragonPart;Lnet/minecraft/world/damagesource/DamageSource;F)Z", at = @At("HEAD"), cancellable = true)
     private void onHurt(CallbackInfoReturnable<Boolean> cir) {
         if (overhvm$shieldTicks > 0) {
             cir.setReturnValue(false);
