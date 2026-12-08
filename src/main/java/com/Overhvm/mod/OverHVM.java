@@ -24,23 +24,21 @@ public class OverHVM {
         NeoForge.EVENT_BUS.register(VillagerTrollEvents.class);
     }
 
+    @SuppressWarnings({"unchecked", "rawtypes"})
     private void onAttributeModification(EntityAttributeModificationEvent event) {
-        var aggressiveAnimals = new net.minecraft.world.entity.EntityType<?>[]{
+        net.minecraft.world.entity.EntityType[] aggressiveAnimals = {
             EntityTypes.COW, EntityTypes.MOOSHROOM, EntityTypes.PIG, EntityTypes.SHEEP, EntityTypes.CHICKEN,
             EntityTypes.RABBIT, EntityTypes.FROG, EntityTypes.TADPOLE, EntityTypes.FOX, EntityTypes.GOAT,
-            EntityTypes.HORSE, EntityTypes.DONKEY, EntityTypes.MULE, EntityTypes.SKELETON_HORSE, EntityTypes.ZOMBIE_HORSE,
             EntityTypes.LLAMA, EntityTypes.TRADER_LLAMA, EntityTypes.CAMEL, EntityTypes.TURTLE,
             EntityTypes.AXOLOTL, EntityTypes.ARMADILLO, EntityTypes.SNIFFER, EntityTypes.PANDA,
             EntityTypes.OCELOT, EntityTypes.CAT, EntityTypes.PARROT, EntityTypes.STRIDER,
-            EntityTypes.SQUID, EntityTypes.GLOW_SQUID, EntityTypes.DOLPHIN,
+            EntityTypes.SQUID, EntityTypes.GLOW_SQUID,
             EntityTypes.COD, EntityTypes.SALMON, EntityTypes.TROPICAL_FISH, EntityTypes.PUFFERFISH
         };
 
         for (var type : aggressiveAnimals) {
-            @SuppressWarnings("unchecked")
-            var livingType = (net.minecraft.world.entity.EntityType) type;
-            if (!event.has(livingType, Attributes.ATTACK_DAMAGE)) {
-                event.add(livingType, Attributes.ATTACK_DAMAGE, 2.0);
+            if (!event.has(type, Attributes.ATTACK_DAMAGE)) {
+                event.add(type, Attributes.ATTACK_DAMAGE, 2.0);
             }
         }
     }
