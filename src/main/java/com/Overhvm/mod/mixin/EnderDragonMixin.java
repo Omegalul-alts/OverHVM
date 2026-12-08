@@ -66,7 +66,7 @@ public abstract class EnderDragonMixin {
                 if (entity instanceof Player player) {
                     Vec3 push = player.position().subtract(dragon.position()).normalize().scale(3.8);
                     player.setDeltaMovement(push.x, 1.4, push.z);
-                    player.hurtMarked = true;
+                    player.hurtImpulse = true;
                 }
             }
             ci.cancel();
