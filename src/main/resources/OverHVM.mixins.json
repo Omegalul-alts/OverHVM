@@ -7,10 +7,9 @@
     "MobCombatMixin$CreeperMixin",
     "MobCombatMixin$PiglinAiMixin",
     "MobCombatMixin$SkeletonBowSpeedMixin",
-    "MobCombatMixin$WitchSpeedMixin",
     "MobCombatMixin$GhastFireRateMixin"
   ],
   "injectors": {
-    "defaultRequire": 1
+    "defaultRequire": 0
   }
 }
