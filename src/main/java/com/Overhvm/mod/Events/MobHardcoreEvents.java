@@ -281,13 +281,13 @@ player.hurt(target.damageSources().mobAttack(target), 19.0f);
     }
 
        @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void scaleAttribute(LivingEntity entity, Holder attr, double mult) {
+    private static void scaleAttribute(LivingEntity entity, Holder attribute, double mult) {
         AttributeInstance inst = entity.getAttribute(attr);
         if (inst != null) inst.setBaseValue(inst.getBaseValue() * mult);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void addAttribute(LivingEntity entity, Holder attr, double add) {
+    private static void addAttribute(LivingEntity entity, Holder attribute, double add) {
         AttributeInstance inst = entity.getAttribute(attr);
         if (inst != null) inst.setBaseValue(inst.getBaseValue() + add);
     }
