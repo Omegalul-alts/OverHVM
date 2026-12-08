@@ -30,7 +30,7 @@ public abstract class EnderDragonMixin {
         EnderDragon dragon = (EnderDragon) (Object) this;
         if (dragon.level().isClientSide()) return;
 
-        if (!overhvm$phaseTwoActivated && dragon.getHealth() <= dragon.getMaxHealth() * 0.5f) {
+            if (!overhvm$phaseTwoActivated && Float.compare(dragon.getHealth(), dragon.getMaxHealth() * 0.5f) <= 0) {
             overhvm$phaseTwoActivated = true;
             overhvm$shieldTicks = 2400; // 2 минуты
             if (dragonEvent != null) {
