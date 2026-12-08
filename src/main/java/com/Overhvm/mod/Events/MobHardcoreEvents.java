@@ -262,8 +262,8 @@ player.hurt(target.damageSources().mobAttack(target), 19.0f);
             return;
         }
 
-        if (entity instanceof Cow || entity instanceof Pig || entity instanceof Sheep || entity instanceof Chicken) {
-            var newDrops = new ArrayList<ItemEntity>();
+               if (entity instanceof Cow || entity instanceof Pig || entity instanceof Sheep || entity instanceof Chicken) {
+            var newDrops = new java.util.ArrayList\u003CItemEntity\u003E();
             for (ItemEntity drop : event.getDrops()) {
                 ItemStack stack = drop.getItem();
                 if (stack.is(Items.COOKED_BEEF)) stack = new ItemStack(Items.BEEF, 1);
@@ -280,12 +280,12 @@ player.hurt(target.damageSources().mobAttack(target), 19.0f);
         }
     }
 
-    private static void scaleAttribute(LivingEntity entity, Holder<Attribute> attr, double mult) {
+    private static void scaleAttribute(LivingEntity entity, Holder\u003CAttribute\u003E attr, double mult) {
         AttributeInstance inst = entity.getAttribute(attr);
         if (inst != null) inst.setBaseValue(inst.getBaseValue() * mult);
     }
 
-    private static void addAttribute(LivingEntity entity, Holder<Attribute> attr, double add) {
+    private static void addAttribute(LivingEntity entity, Holder\u003CAttribute\u003E attr, double add) {
         AttributeInstance inst = entity.getAttribute(attr);
         if (inst != null) inst.setBaseValue(inst.getBaseValue() + add);
     }
