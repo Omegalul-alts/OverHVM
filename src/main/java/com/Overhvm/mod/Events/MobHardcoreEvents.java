@@ -194,8 +194,8 @@ public class MobHardcoreEvents {
         if (level.getGameTime() % 20 == 0) {
             for (var player : level.players()) {
                 if (player.isCreative() || player.isSpectator()) continue;
-                List<EnderMan> endermen = level.getEntitiesOfClass(EnderMan.class, player.getBoundingBox().inflate(25.0));
-                for (EnderMan enderman : endermen) {
+                List<Enderman> endermen = level.getEntitiesOfClass(Enderman.class, player.getBoundingBox().inflate(25.0));
+                for (Enderman enderman : endermen) {
                     if (enderman.getTarget() == null) {
                         int timer = enderman.getPersistentData().getIntOr("NearPlayerSec", 0) + 1;
                         if (timer >= 12) {
@@ -246,7 +246,7 @@ player.hurt(target.damageSources().mobAttack(target), 19.0f);
             return;
         }
 
-        if (entity instanceof EnderMan) {
+        if (entity instanceof Enderman) {
             event.getDrops().clear();
             if (0.25f > entity.level().getRandom().nextFloat()) {
                 event.getDrops().add(new ItemEntity(entity.level(), entity.getX(), entity.getY(), entity.getZ(), new ItemStack(Items.ENDER_PEARL, 1)));
@@ -281,13 +281,13 @@ player.hurt(target.damageSources().mobAttack(target), 19.0f);
     }
 
        @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void scaleAttribute(LivingEntity entity, Holder attribute, double mult) {
+    private static void scaleAttribute(LivingEntity entity, Holder attr, double mult) {
         AttributeInstance inst = entity.getAttribute(attr);
         if (inst != null) inst.setBaseValue(inst.getBaseValue() * mult);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void addAttribute(LivingEntity entity, Holder attribute, double add) {
+    private static void addAttribute(LivingEntity entity, Holder attr, double add) {
         AttributeInstance inst = entity.getAttribute(attr);
         if (inst != null) inst.setBaseValue(inst.getBaseValue() + add);
     }
